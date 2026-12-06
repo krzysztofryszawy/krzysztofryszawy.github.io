@@ -25,6 +25,16 @@ function readLinkedInUrl() {
   return document.querySelector('#contact a[href*="linkedin.com"]').href;
 }
 
+// The first project in the Open source section, e.g. "https://www.npmjs.com/package/chomik".
+function readProjectUrl() {
+  return document.querySelector("#open-source li a").href;
+}
+
+// Drops "www." so the URL fits on narrow screens; the sites used here redirect to the www address.
+function shortenUrl(url) {
+  return url.replace("://www.", "://");
+}
+
 // Each contact item in index.html reads "Label: link", e.g. "LinkedIn: linkedin.com/in/...".
 // The terminal shows the full URL, so the web-links addon makes it clickable.
 function buildContactFile() {
@@ -174,7 +184,8 @@ function fingerUser(args, columns) {
   return showOwnerAndCopyLinkedIn(columns);
 }
 
-// The owner's profile in the format of `finger`, followed by copying the LinkedIn URL.
+// The owner's profile in the format of `finger` (with its Project and Plan fields),
+// followed by copying the LinkedIn URL.
 async function showOwnerAndCopyLinkedIn(columns) {
   const linkedInUrl = readLinkedInUrl();
   const copyResult = await copyToClipboard(linkedInUrl, "LinkedIn URL");
@@ -198,6 +209,7 @@ function describeOwner(columns, linkedInUrl) {
     ...fieldLines,
     `Last login ${formatListingDate(SESSION_START)} on tty1`,
     "Mail: not here. Find me on LinkedIn.",
+    `Project: ${shortenUrl(readProjectUrl())}`,
     "Plan:",
     linkedInUrl,
   ].join("\n");

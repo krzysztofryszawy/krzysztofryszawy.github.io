@@ -9,7 +9,7 @@ async function copyToClipboard(text, description) {
     await navigator.clipboard.writeText(text);
     return `${description} copied to the clipboard.`;
   } catch {
-    return "Could not copy to the clipboard. The URL is above.";
+    return "Could not copy. The URL is above.";
   }
 }
 
