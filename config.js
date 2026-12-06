@@ -13,6 +13,17 @@ const CONFIG = {
     operatingSystem: "GNU/Linux",
   },
 
+  // Boot screen of an imaginary system, printed before the login message.
+  boot: {
+    issue: "KR/OS 4.2 (portfolio) tty1",
+    // Each line is printed as "[  OK  ] <text>", like systemd boot messages.
+    completedUnits: [
+      "Mounted /home/guest",
+      "Started curiosity.service",
+      "Reached target Coffee",
+    ],
+  },
+
   // Extra files in the virtual home directory, shown by `ls` and `cat`.
   // about.txt, projects.txt and contact.txt are built from the page content in index.html.
   // Names starting with a dot are hidden unless `ls -a` is used.

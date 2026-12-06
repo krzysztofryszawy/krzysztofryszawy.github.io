@@ -20,6 +20,7 @@ const ANSI = {
   clearScreenAndScrollback: "\x1b[2J\x1b[3J\x1b[H",
   eraseBelowCursor: "\x1b[J",
   cursorUp: (rows) => (rows > 0 ? `\x1b[${rows}A` : ""),
+  green: (text) => `\x1b[32m${text}\x1b[39m`,
 };
 
 const terminal = new Terminal({
@@ -33,6 +34,8 @@ const terminal = new Terminal({
     foreground: "#cccccc",
     cursor: "#cccccc",
     cursorAccent: "#0c0c0c",
+    // Muted green, used only for "OK" in the boot messages.
+    green: "#4e9a06",
   },
 });
 const fitAddon = new FitAddon.FitAddon();
@@ -61,6 +64,16 @@ function writeLines(text) {
 
 function showPrompt() {
   terminal.write(PROMPT);
+}
+
+// Boot screen of an imaginary system. "OK" is green, as in systemd.
+function showBootMessages() {
+  const okLabel = `[  ${ANSI.green("OK")}  ]`;
+  writeLines([
+    CONFIG.boot.issue,
+    ...CONFIG.boot.completedUnits.map((unit) => `${okLabel} ${unit}`),
+    "",
+  ].join("\n"));
 }
 
 // Login message in the style of an SSH session.
@@ -205,6 +218,7 @@ async function start() {
   terminal.onData(handleData);
   document.addEventListener("click", () => terminal.focus());
 
+  showBootMessages();
   showLoginMessage();
   showPrompt();
   terminal.focus();
