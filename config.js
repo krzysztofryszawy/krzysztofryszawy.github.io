@@ -4,10 +4,9 @@ const CONFIG = {
   user: "guest",
   host: "portfolio",
 
-  // The page owner's account, shown by `finger`. The full name is read from index.html.
+  // The page owner's account, shown by `finger`. The name and LinkedIn URL are read from index.html.
   owner: {
     login: "krzysztof",
-    plan: "Type 'contact'.",
   },
 
   // Shown in the login message and by `uname -a`.

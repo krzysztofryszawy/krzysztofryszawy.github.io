@@ -21,6 +21,10 @@ function readOwnerName() {
   return readText(document.querySelector("#content h1"));
 }
 
+function readLinkedInUrl() {
+  return document.querySelector('#contact a[href*="linkedin.com"]').href;
+}
+
 // Each contact item in index.html reads "Label: link", e.g. "LinkedIn: linkedin.com/in/...".
 // The terminal shows the full URL, so the web-links addon makes it clickable.
 function buildContactFile() {
@@ -51,7 +55,22 @@ const COMMANDS = {
 
   finger: {
     description: `who runs this page: finger ${CONFIG.owner.login}`,
-    run: (args, shell) => describeUser(args, shell.columns),
+    run: (args, shell) => fingerUser(args, shell.columns),
+  },
+
+  about: {
+    description: "about me",
+    run: (args, shell) => showOwnerAndCopyLinkedIn(shell.columns),
+  },
+
+  mailme: {
+    description: "how to write to me",
+    run: (args, shell) => showOwnerAndCopyLinkedIn(shell.columns),
+  },
+
+  copy: {
+    description: "copy my LinkedIn URL",
+    run: (args, shell) => showOwnerAndCopyLinkedIn(shell.columns),
   },
 
   contact: {
@@ -142,25 +161,35 @@ const COMMANDS = {
 // ---------- finger ----------
 
 // Without a name: the logged-in users. With the owner's login: the owner's profile.
-function describeUser(args, columns) {
+function fingerUser(args, columns) {
   if (args.length === 0) {
     return [
       "Login     Tty      Login Time",
       `${CONFIG.user.padEnd(10)}tty1     ${formatListingDate(SESSION_START)}`,
     ].join("\n");
   }
-  const login = args[0];
-  if (login !== CONFIG.owner.login) {
-    return `finger: ${login}: no such user.`;
+  if (args[0] !== CONFIG.owner.login) {
+    return `finger: ${args[0]}: no such user.`;
   }
+  return showOwnerAndCopyLinkedIn(columns);
+}
 
+// The owner's profile in the format of `finger`, followed by copying the LinkedIn URL.
+async function showOwnerAndCopyLinkedIn(columns) {
+  const linkedInUrl = readLinkedInUrl();
+  const copyResult = await copyToClipboard(linkedInUrl, "LinkedIn URL");
+  return [describeOwner(columns, linkedInUrl), "", copyResult].join("\n");
+}
+
+function describeOwner(columns, linkedInUrl) {
+  const login = CONFIG.owner.login;
   const pairs = [
     [`Login: ${login}`, `Name: ${readOwnerName()}`],
     [`Directory: /home/${login}`, "Shell: /bin/bash"],
   ];
   // Real finger prints two fields per line; on narrow screens one per line reads better.
   const leftWidth = 32;
-  const fitsTwoColumns = pairs.every(([left, right]) => leftWidth + right.length <= columns);
+  const fitsTwoColumns = pairs.every(([, right]) => leftWidth + right.length <= columns);
   const fieldLines = fitsTwoColumns
     ? pairs.map(([left, right]) => left.padEnd(leftWidth) + right)
     : pairs.flat();
@@ -168,9 +197,9 @@ function describeUser(args, columns) {
   return [
     ...fieldLines,
     `Last login ${formatListingDate(SESSION_START)} on tty1`,
-    "No mail.",
+    "Mail: not here. Find me on LinkedIn.",
     "Plan:",
-    CONFIG.owner.plan,
+    linkedInUrl,
   ].join("\n");
 }
 

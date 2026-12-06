@@ -3,6 +3,16 @@
 // Each function returns what a command's run() returns (see commands.js):
 // text to print, undefined for no output, or a Promise of either.
 
+// Copies text to the clipboard and returns a short message about the result.
+async function copyToClipboard(text, description) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return `${description} copied to the clipboard.`;
+  } catch {
+    return "Could not copy to the clipboard. The URL is above.";
+  }
+}
+
 // share: opens the system share sheet (mostly on phones).
 async function sharePage() {
   if (!navigator.share) {
