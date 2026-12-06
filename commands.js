@@ -162,10 +162,6 @@ const COMMANDS = {
   beep: {
     run: () => beep(),
   },
-
-  roll: {
-    run: (args) => rollDie(args[0]),
-  },
 };
 
 // ---------- finger ----------
@@ -423,15 +419,4 @@ function removeFiles(args) {
       ? `rm: cannot remove '${path}': Permission denied`
       : `rm: cannot remove '${path}': No such file or directory`;
   }).join("\n");
-}
-
-// ---------- roll ----------
-
-function rollDie(sidesArgument = "20") {
-  const sides = Number(sidesArgument);
-  const isValid = /^\d+$/.test(sidesArgument) && Number.isSafeInteger(sides) && sides > 1;
-  if (!isValid) {
-    return `roll: invalid number of sides: '${sidesArgument}' (expected an integer greater than 1)`;
-  }
-  return String(1 + Math.floor(Math.random() * sides));
 }
