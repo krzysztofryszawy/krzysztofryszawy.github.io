@@ -15,6 +15,13 @@ const CONFIG = {
 
   // Boot screen of an imaginary system, printed before the login message.
   boot: {
+    // Start-up screen of the computer, quoted from the intro of the game Another World (1991).
+    // The game's text table has "}" where its font drew the copyright sign.
+    machineBanner: [
+      "P E A N U T  3000",
+      "Copyright  © 1990 Peanut Computer, Inc.",
+      "All rights reserved.",
+    ],
     issue: "KR/OS 4.2 (portfolio) tty1",
     // Each line is printed as "[  OK  ] <text>", like systemd boot messages.
     completedUnits: [

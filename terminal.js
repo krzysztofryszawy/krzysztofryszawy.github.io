@@ -85,10 +85,12 @@ function showPrompt() {
   terminal.write(PROMPT);
 }
 
-// Boot screen of an imaginary system. "OK" is green, as in systemd.
+// Boot screen: the computer's banner, then an imaginary system. "OK" is green, as in systemd.
 function showBootMessages() {
   const okLabel = `[  ${ANSI.green("OK")}  ]`;
   writeLines([
+    ...CONFIG.boot.machineBanner,
+    "",
     CONFIG.boot.issue,
     ...CONFIG.boot.completedUnits.map((unit) => `${okLabel} ${unit}`),
     "",
