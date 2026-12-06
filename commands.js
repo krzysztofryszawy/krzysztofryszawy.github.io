@@ -74,7 +74,7 @@ export const COMMANDS = {
   },
 
   finger: {
-    description: `who runs this page: finger ${CONFIG.owner.login}`,
+    description: `the owner: finger ${CONFIG.owner.login}`,
     run: (args, shell) => fingerUser(args, shell.columns),
   },
 
@@ -183,7 +183,7 @@ export const COMMANDS = {
 
 // Full license texts: vendor/xterm/LICENSE* and fonts/OFL.txt.
 const CREDITS = [
-  "xterm.js 6.0.0",
+  "xterm.js",
   "  The xterm.js authors, MIT License",
   "  https://xtermjs.org/",
   "",

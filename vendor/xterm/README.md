@@ -10,4 +10,4 @@ Unmodified ES module builds copied from npm, pinned so the site has no build ste
 
 Source maps (`*.mjs.map`) are not included; the `sourceMappingURL` comments are left as published.
 
-To update, replace the files with `lib/*.mjs` and `css/xterm.css` from the new package versions and update this table and the `credits` command in `commands.js`.
+To update, replace the files with `lib/*.mjs` and `css/xterm.css` from the new package versions and update this table.
