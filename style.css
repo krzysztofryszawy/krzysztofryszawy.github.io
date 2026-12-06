@@ -66,41 +66,38 @@ body {
   padding: 4px;
 }
 
-@media (scripting: none) {
-  #terminal {
-    display: none;
-  }
+/* The terminal is shown only after terminal.js has started; see the top of terminal.js. */
+html:not(.terminal-active) #terminal {
+  display: none;
 }
 
 /*
-  With JavaScript the terminal shows the content, so the page content is hidden visually
+  While the terminal runs it shows the content, so the page content is hidden visually
   but stays available to screen readers and search engines.
   If keyboard focus reaches one of its links, the content is shown above the terminal,
   so the focused element is never invisible.
 */
-@media (scripting: enabled) {
-  html,
-  body {
-    overflow: hidden;
-  }
+.terminal-active,
+.terminal-active body {
+  overflow: hidden;
+}
 
-  #content:not(:focus-within) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+.terminal-active #content:not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
-  #content:focus-within {
-    position: fixed;
-    inset: 0;
-    z-index: 1;
-    max-width: none;
-    overflow: auto;
-    background: #0c0c0c;
-  }
+.terminal-active #content:focus-within {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  max-width: none;
+  overflow: auto;
+  background: #0c0c0c;
 }

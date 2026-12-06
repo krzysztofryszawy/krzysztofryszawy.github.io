@@ -7,6 +7,9 @@ import { WebLinksAddon } from "./vendor/xterm/addon-web-links.mjs";
 import { CONFIG } from "./config.js";
 import { COMMANDS, formatUnixDate } from "./commands.js";
 
+// Hides the plain page content while the terminal runs (see style.css).
+document.documentElement.classList.add("terminal-active");
+
 const PROMPT = `${CONFIG.user}@${CONFIG.host}:~$ `;
 const FONT_FAMILY = '"IBM Plex Mono", "DejaVu Sans Mono", "Liberation Mono", monospace';
 const FONT_SIZE = 14;
