@@ -1,5 +1,4 @@
-// Site configuration: every piece of personal content lives here.
-// Search for "PLACEHOLDER" to find text that still needs to be filled in.
+// Terminal configuration. Personal content lives in index.html, not here.
 
 const CONFIG = {
   user: "guest",
@@ -14,34 +13,10 @@ const CONFIG = {
     operatingSystem: "GNU/Linux",
   },
 
-  // Files in the virtual home directory, shown by `ls` and `cat`.
-  // `whoami`, `about`, `projects` and `contact` print the matching file.
+  // Extra files in the virtual home directory, shown by `ls` and `cat`.
+  // about.txt, projects.txt and contact.txt are built from the page content in index.html.
   // Names starting with a dot are hidden unless `ls -a` is used.
-  files: {
-    "about.txt": [
-      "Krzysztof Ryszawy",
-      "",
-      "PLACEHOLDER: one or two sentences about your professional profile.",
-      "PLACEHOLDER: your specialization.",
-      "PLACEHOLDER: main technologies, e.g. Language, Framework, Database.",
-    ].join("\n"),
-
-    "projects.txt": [
-      "PLACEHOLDER-project-one",
-      "  PLACEHOLDER: one-line description.",
-      "  https://github.com/krzysztofryszawy/PLACEHOLDER",
-      "",
-      "PLACEHOLDER-project-two",
-      "  PLACEHOLDER: one-line description.",
-      "  https://github.com/krzysztofryszawy/PLACEHOLDER",
-    ].join("\n"),
-
-    "contact.txt": [
-      "GitHub    https://github.com/krzysztofryszawy",
-      "LinkedIn  https://www.linkedin.com/in/ryszawy/",
-      "E-mail    PLACEHOLDER@example.com",
-    ].join("\n"),
-
+  extraFiles: {
     // Same text as the AGENTS.md file in the repository root; keep both in sync.
     "AGENTS.md": [
       "# Krzysztof Ryszawy",

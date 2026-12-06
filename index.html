@@ -8,16 +8,86 @@
   <meta name="color-scheme" content="dark">
   <title>Krzysztof Ryszawy</title>
   <meta name="description" content="Krzysztof Ryszawy: personal page and contact.">
+  <link rel="canonical" href="https://krzysztofryszawy.github.io/">
   <link rel="icon" href="data:,">
+
+  <!-- Link previews (Open Graph). og:image and og:url must be absolute URLs. -->
+  <meta property="og:type" content="profile">
+  <meta property="og:title" content="Krzysztof Ryszawy">
+  <meta property="og:description" content="Krzysztof Ryszawy: personal page and contact.">
+  <meta property="og:url" content="https://krzysztofryszawy.github.io/">
+  <meta property="og:image" content="https://krzysztofryszawy.github.io/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A terminal window showing a login message and the list of available commands.">
+  <meta property="profile:first_name" content="Krzysztof">
+  <meta property="profile:last_name" content="Ryszawy">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Structured data for search engines. A data block, not executed, so the CSP does not apply to it. -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Krzysztof Ryszawy",
+      "url": "https://krzysztofryszawy.github.io/",
+      "sameAs": [
+        "https://www.linkedin.com/in/ryszawy/",
+        "https://github.com/krzysztofryszawy"
+      ]
+    }
+  </script>
+
   <link rel="stylesheet" href="vendor/xterm/xterm.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!--
+    Page content: the single source of truth for personal information.
+    Search engines, screen readers and visitors without JavaScript read it directly;
+    the terminal builds about.txt, projects.txt and contact.txt from it (see commands.js).
+    Search for "PLACEHOLDER" to find text that still needs to be filled in.
+  -->
+  <main id="content">
+    <h1>Krzysztof Ryszawy</h1>
+
+    <section id="about" aria-labelledby="about-heading">
+      <h2 id="about-heading">About</h2>
+      <p>PLACEHOLDER: one or two sentences about your professional profile.</p>
+      <p>PLACEHOLDER: your specialization.</p>
+      <p>PLACEHOLDER: main technologies, e.g. Language, Framework, Database.</p>
+    </section>
+
+    <section id="projects" aria-labelledby="projects-heading">
+      <h2 id="projects-heading">Projects</h2>
+      <ul>
+        <li>
+          <a href="https://github.com/krzysztofryszawy/PLACEHOLDER">PLACEHOLDER-project-one</a>
+          <p>PLACEHOLDER: one-line description.</p>
+        </li>
+        <li>
+          <a href="https://github.com/krzysztofryszawy/PLACEHOLDER">PLACEHOLDER-project-two</a>
+          <p>PLACEHOLDER: one-line description.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section id="contact" aria-labelledby="contact-heading">
+      <h2 id="contact-heading">Contact</h2>
+      <ul>
+        <li>GitHub: <a href="https://github.com/krzysztofryszawy" rel="me">github.com/krzysztofryszawy</a></li>
+        <li>LinkedIn: <a href="https://www.linkedin.com/in/ryszawy/" rel="me">linkedin.com/in/ryszawy</a></li>
+        <li>E-mail: <a href="mailto:PLACEHOLDER@example.com">PLACEHOLDER@example.com</a></li>
+      </ul>
+    </section>
+
+    <footer>
+      <p>For AI agents: <a href="AGENTS.md">AGENTS.md</a></p>
+    </footer>
+  </main>
+
   <div id="terminal"></div>
-  <noscript>
-    <p>Krzysztof Ryszawy</p>
-    <p><a href="https://www.linkedin.com/in/ryszawy/" rel="me">LinkedIn</a></p>
-  </noscript>
+
   <script src="vendor/xterm/xterm.js"></script>
   <script src="vendor/xterm/addon-fit.js"></script>
   <script src="vendor/xterm/addon-web-links.js"></script>

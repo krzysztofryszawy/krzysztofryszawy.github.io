@@ -1,4 +1,4 @@
-// Command registry. To add a command, add one entry to COMMANDS.
+// Virtual files and the command registry. To add a command, add one entry to COMMANDS.
 //
 // Each entry has:
 //   description  text shown by `help`; commands without one are not listed there
@@ -8,6 +8,53 @@
 //     returns the output as a string with "\n" line breaks, or nothing
 
 const SESSION_START = new Date();
+
+// ---------- Virtual file system ----------
+
+// Text of an element with whitespace from the HTML source collapsed.
+function readText(element) {
+  return element.textContent.replace(/\s+/g, " ").trim();
+}
+
+// Address shown in the terminal: the full URL, so the web-links addon makes it clickable,
+// or the bare e-mail address for mailto: links.
+function readLinkTarget(link) {
+  return link.href.startsWith("mailto:") ? link.href.slice("mailto:".length) : link.href;
+}
+
+function buildAboutFile() {
+  const name = readText(document.querySelector("#content h1"));
+  const paragraphs = [...document.querySelectorAll("#about p")].map(readText);
+  return [name, "", ...paragraphs].join("\n");
+}
+
+function buildProjectsFile() {
+  const projects = [...document.querySelectorAll("#projects li")].map((item) => {
+    const link = item.querySelector("a");
+    const description = readText(item.querySelector("p"));
+    return [readText(link), `  ${description}`, `  ${readLinkTarget(link)}`].join("\n");
+  });
+  return projects.join("\n\n");
+}
+
+// Each item reads "Label: link", e.g. "GitHub: github.com/...".
+function buildContactFile() {
+  const contacts = [...document.querySelectorAll("#contact li")].map((item) => {
+    const link = item.querySelector("a");
+    const label = readText(item.firstChild).replace(/:$/, "");
+    return { label, target: readLinkTarget(link) };
+  });
+  const labelWidth = Math.max(...contacts.map((contact) => contact.label.length));
+  return contacts.map((contact) => `${contact.label.padEnd(labelWidth)}  ${contact.target}`).join("\n");
+}
+
+// Files in the virtual home directory, shown by `ls` and `cat`.
+const FILES = {
+  "about.txt": buildAboutFile(),
+  "projects.txt": buildProjectsFile(),
+  "contact.txt": buildContactFile(),
+  ...CONFIG.extraFiles,
+};
 
 const COMMANDS = {
   help: {
@@ -22,22 +69,22 @@ const COMMANDS = {
 
   whoami: {
     description: "who I am",
-    run: () => CONFIG.files["about.txt"],
+    run: () => FILES["about.txt"],
   },
 
   about: {
     description: "same as whoami",
-    run: () => CONFIG.files["about.txt"],
+    run: () => FILES["about.txt"],
   },
 
   projects: {
     description: "selected projects",
-    run: () => CONFIG.files["projects.txt"],
+    run: () => FILES["projects.txt"],
   },
 
   contact: {
     description: "how to reach me",
-    run: () => CONFIG.files["contact.txt"],
+    run: () => FILES["contact.txt"],
   },
 
   ls: {
@@ -72,14 +119,14 @@ const COMMANDS = {
   },
 };
 
-// ---------- Virtual file system ----------
+// ---------- File helpers ----------
 
 function normalizeFileName(path) {
   return path.replace(/^(\.\/|~\/)/, "");
 }
 
 function fileExists(name) {
-  return Object.hasOwn(CONFIG.files, name);
+  return Object.hasOwn(FILES, name);
 }
 
 function printFile(path) {
@@ -90,7 +137,7 @@ function printFile(path) {
   if (!fileExists(name)) {
     return `cat: ${path}: No such file or directory`;
   }
-  return CONFIG.files[name];
+  return FILES[name];
 }
 
 // ---------- ls ----------
@@ -118,7 +165,7 @@ function listFiles(args, columns) {
     return listOperands(operands, options);
   }
 
-  const fileNames = Object.keys(CONFIG.files)
+  const fileNames = Object.keys(FILES)
     .filter((name) => options.all || !name.startsWith("."))
     .sort();
 
@@ -158,7 +205,7 @@ function fileEntry(name) {
     owner: CONFIG.user,
     group: CONFIG.user,
     // Files end with a newline, as text files on UNIX do.
-    size: new TextEncoder().encode(CONFIG.files[name]).length + 1,
+    size: new TextEncoder().encode(FILES[name]).length + 1,
     name,
   };
 }

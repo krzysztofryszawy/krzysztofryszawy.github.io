@@ -20,10 +20,44 @@ html,
 body {
   height: 100%;
   margin: 0;
-  overflow: hidden;
   background: #0c0c0c;
   color: #cccccc;
 }
+
+/* ---------- Page content ---------- */
+
+/* Without JavaScript the content is the page: plain text in the terminal's colors. */
+#content {
+  max-width: 72ch;
+  padding: 1rem;
+  font: 14px / 1.5 "IBM Plex Mono", "DejaVu Sans Mono", "Liberation Mono", monospace;
+}
+
+#content h1,
+#content h2 {
+  margin: 1.5em 0 0.5em;
+  font-size: inherit;
+}
+
+#content p,
+#content ul {
+  margin: 0 0 0.5em;
+}
+
+#content ul {
+  padding-left: 2ch;
+}
+
+#content a {
+  color: inherit;
+}
+
+#content a:focus-visible {
+  outline: 2px solid #cccccc;
+  outline-offset: 2px;
+}
+
+/* ---------- Terminal ---------- */
 
 /* The terminal fills the whole viewport; the padding mimics the inner margin of a terminal emulator. */
 #terminal {
@@ -32,12 +66,41 @@ body {
   padding: 4px;
 }
 
-noscript {
-  display: block;
-  padding: 4px;
-  font: 14px / 1.2 "IBM Plex Mono", "DejaVu Sans Mono", "Liberation Mono", monospace;
+@media (scripting: none) {
+  #terminal {
+    display: none;
+  }
 }
 
-noscript a {
-  color: inherit;
+/*
+  With JavaScript the terminal shows the content, so the page content is hidden visually
+  but stays available to screen readers and search engines.
+  If keyboard focus reaches one of its links, the content is shown above the terminal,
+  so the focused element is never invisible.
+*/
+@media (scripting: enabled) {
+  html,
+  body {
+    overflow: hidden;
+  }
+
+  #content:not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  #content:focus-within {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    max-width: none;
+    overflow: auto;
+    background: #0c0c0c;
+  }
 }
