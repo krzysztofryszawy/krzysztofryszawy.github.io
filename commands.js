@@ -17,42 +17,23 @@ function readText(element) {
   return element.textContent.replace(/\s+/g, " ").trim();
 }
 
-// Address shown in the terminal: the full URL, so the web-links addon makes it clickable,
-// or the bare e-mail address for mailto: links.
-function readLinkTarget(link) {
-  return link.href.startsWith("mailto:") ? link.href.slice("mailto:".length) : link.href;
+function readOwnerName() {
+  return readText(document.querySelector("#content h1"));
 }
 
-function buildAboutFile() {
-  const name = readText(document.querySelector("#content h1"));
-  const paragraphs = [...document.querySelectorAll("#about p")].map(readText);
-  return [name, "", ...paragraphs].join("\n");
-}
-
-function buildProjectsFile() {
-  const projects = [...document.querySelectorAll("#projects li")].map((item) => {
-    const link = item.querySelector("a");
-    const description = readText(item.querySelector("p"));
-    return [readText(link), `  ${description}`, `  ${readLinkTarget(link)}`].join("\n");
-  });
-  return projects.join("\n\n");
-}
-
-// Each item reads "Label: link", e.g. "GitHub: github.com/...".
+// Each contact item in index.html reads "Label: link", e.g. "LinkedIn: linkedin.com/in/...".
+// The terminal shows the full URL, so the web-links addon makes it clickable.
 function buildContactFile() {
-  const contacts = [...document.querySelectorAll("#contact li")].map((item) => {
-    const link = item.querySelector("a");
-    const label = readText(item.firstChild).replace(/:$/, "");
-    return { label, target: readLinkTarget(link) };
-  });
+  const contacts = [...document.querySelectorAll("#contact li")].map((item) => ({
+    label: readText(item.firstChild).replace(/:$/, ""),
+    url: item.querySelector("a").href,
+  }));
   const labelWidth = Math.max(...contacts.map((contact) => contact.label.length));
-  return contacts.map((contact) => `${contact.label.padEnd(labelWidth)}  ${contact.target}`).join("\n");
+  return contacts.map((contact) => `${contact.label.padEnd(labelWidth)}  ${contact.url}`).join("\n");
 }
 
 // Files in the virtual home directory, shown by `ls` and `cat`.
 const FILES = {
-  "about.txt": buildAboutFile(),
-  "projects.txt": buildProjectsFile(),
   "contact.txt": buildContactFile(),
   ...CONFIG.extraFiles,
 };
@@ -68,19 +49,9 @@ const COMMANDS = {
     },
   },
 
-  whoami: {
-    description: "who I am",
-    run: () => FILES["about.txt"],
-  },
-
-  about: {
-    description: "same as whoami",
-    run: () => FILES["about.txt"],
-  },
-
-  projects: {
-    description: "selected projects",
-    run: () => FILES["projects.txt"],
+  finger: {
+    description: `who runs this page: finger ${CONFIG.owner.login}`,
+    run: (args, shell) => describeUser(args, shell.columns),
   },
 
   contact: {
@@ -88,67 +59,9 @@ const COMMANDS = {
     run: () => FILES["contact.txt"],
   },
 
-  ls: {
-    description: "list files (try ls -la)",
-    run: (args, shell) => listFiles(args, shell.columns),
-  },
-
-  cat: {
-    description: "print a file, e.g. cat about.txt",
-    // Without arguments the real cat waits for input; here it does nothing.
-    run: (args) => (args.length > 0 ? args.map(printFile).join("\n") : undefined),
-  },
-
   clear: {
     description: "clear the screen",
     run: (args, shell) => shell.clear(),
-  },
-
-  mailme: {
-    description: "write me an e-mail",
-    run: () => openMailClient(),
-  },
-
-  copy: {
-    description: "copy my e-mail address: copy email",
-    run: (args) => copyToClipboard(args),
-  },
-
-  share: {
-    description: "share this page",
-    run: () => sharePage(),
-  },
-
-  fullscreen: {
-    description: "toggle full screen",
-    run: () => toggleFullscreen(),
-  },
-
-  sysinfo: {
-    description: "what your browser tells websites",
-    run: (args, shell) => describeBrowser({ columns: shell.columns, rows: shell.rows }),
-  },
-
-  date: {
-    description: "print the date and time",
-    run: () => formatUnixDate(new Date(), { withTimeZone: true }),
-  },
-
-  uptime: {
-    description: "how long this session has been running",
-    run: () => describeUptime(new Date()),
-  },
-
-  history: {
-    description: "list the commands you typed",
-    run: (args, shell) => shell.history
-      .map((line, index) => `${String(index + 1).padStart(5)}  ${line}`)
-      .join("\n"),
-  },
-
-  echo: {
-    description: "print text",
-    run: (args) => args.join(" "),
   },
 
   exit: {
@@ -158,16 +71,39 @@ const COMMANDS = {
 
   // Hidden extras: not listed by `help`.
 
-  say: {
-    run: (args) => speak(args),
+  ls: {
+    run: (args, shell) => listFiles(args, shell.columns),
   },
 
-  beep: {
-    run: () => beep(),
+  cat: {
+    // Without arguments the real cat waits for input; here it does nothing.
+    run: (args) => (args.length > 0 ? args.map(printFile).join("\n") : undefined),
+  },
+
+  whoami: {
+    run: () => CONFIG.user,
   },
 
   uname: {
     run: (args) => describeSystem(args),
+  },
+
+  date: {
+    run: () => formatUnixDate(new Date(), { withTimeZone: true }),
+  },
+
+  uptime: {
+    run: () => describeUptime(new Date()),
+  },
+
+  history: {
+    run: (args, shell) => shell.history
+      .map((line, index) => `${String(index + 1).padStart(5)}  ${line}`)
+      .join("\n"),
+  },
+
+  echo: {
+    run: (args) => args.join(" "),
   },
 
   sudo: {
@@ -178,10 +114,65 @@ const COMMANDS = {
     run: (args) => removeFiles(args),
   },
 
+  sysinfo: {
+    run: (args, shell) => describeBrowser({ columns: shell.columns, rows: shell.rows }),
+  },
+
+  fullscreen: {
+    run: () => toggleFullscreen(),
+  },
+
+  share: {
+    run: () => sharePage(),
+  },
+
+  say: {
+    run: (args) => speak(args),
+  },
+
+  beep: {
+    run: () => beep(),
+  },
+
   roll: {
     run: (args) => rollDie(args[0]),
   },
 };
+
+// ---------- finger ----------
+
+// Without a name: the logged-in users. With the owner's login: the owner's profile.
+function describeUser(args, columns) {
+  if (args.length === 0) {
+    return [
+      "Login     Tty      Login Time",
+      `${CONFIG.user.padEnd(10)}tty1     ${formatListingDate(SESSION_START)}`,
+    ].join("\n");
+  }
+  const login = args[0];
+  if (login !== CONFIG.owner.login) {
+    return `finger: ${login}: no such user.`;
+  }
+
+  const pairs = [
+    [`Login: ${login}`, `Name: ${readOwnerName()}`],
+    [`Directory: /home/${login}`, "Shell: /bin/bash"],
+  ];
+  // Real finger prints two fields per line; on narrow screens one per line reads better.
+  const leftWidth = 32;
+  const fitsTwoColumns = pairs.every(([left, right]) => leftWidth + right.length <= columns);
+  const fieldLines = fitsTwoColumns
+    ? pairs.map(([left, right]) => left.padEnd(leftWidth) + right)
+    : pairs.flat();
+
+  return [
+    ...fieldLines,
+    `Last login ${formatListingDate(SESSION_START)} on tty1`,
+    "No mail.",
+    "Plan:",
+    CONFIG.owner.plan,
+  ].join("\n");
+}
 
 // ---------- Dates ----------
 

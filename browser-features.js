@@ -3,38 +3,6 @@
 // Each function returns what a command's run() returns (see commands.js):
 // text to print, undefined for no output, or a Promise of either.
 
-function findEmailAddress() {
-  const mailLink = document.querySelector('#contact a[href^="mailto:"]');
-  return mailLink ? mailLink.href.slice("mailto:".length) : null;
-}
-
-// mailme: opens the visitor's mail client with the address filled in.
-function openMailClient() {
-  const address = findEmailAddress();
-  if (!address) {
-    return "mailme: no e-mail address on this page";
-  }
-  window.location.href = `mailto:${address}`;
-  return `Opening your mail client...\nIf nothing happens, write to ${address}`;
-}
-
-// copy email: puts the e-mail address on the clipboard.
-async function copyToClipboard(args) {
-  if (args[0] !== "email" || args.length !== 1) {
-    return "usage: copy email";
-  }
-  const address = findEmailAddress();
-  if (!address) {
-    return "copy: no e-mail address on this page";
-  }
-  try {
-    await navigator.clipboard.writeText(address);
-    return `Copied ${address} to the clipboard.`;
-  } catch {
-    return "copy: the clipboard is not available in this browser";
-  }
-}
-
 // share: opens the system share sheet (mostly on phones).
 async function sharePage() {
   if (!navigator.share) {

@@ -4,6 +4,12 @@ const CONFIG = {
   user: "guest",
   host: "portfolio",
 
+  // The page owner's account, shown by `finger`. The full name is read from index.html.
+  owner: {
+    login: "krzysztof",
+    plan: "Type 'contact'.",
+  },
+
   // Shown in the login message and by `uname -a`.
   system: {
     kernelName: "Linux",
@@ -30,7 +36,7 @@ const CONFIG = {
   },
 
   // Extra files in the virtual home directory, shown by `ls` and `cat`.
-  // about.txt, projects.txt and contact.txt are built from the page content in index.html.
+  // contact.txt is built from the page content in index.html.
   // Names starting with a dot are hidden unless `ls -a` is used.
   extraFiles: {
     // Same text as the AGENTS.md file in the repository root; keep both in sync.
