@@ -4,7 +4,7 @@
 // text to print, undefined for no output, or a Promise of either.
 
 // Copies text to the clipboard and returns a short message about the result.
-async function copyToClipboard(text, description) {
+export async function copyToClipboard(text, description) {
   try {
     await navigator.clipboard.writeText(text);
     return `${description} copied to the clipboard.`;
@@ -14,7 +14,7 @@ async function copyToClipboard(text, description) {
 }
 
 // share: opens the system share sheet (mostly on phones).
-async function sharePage() {
+export async function sharePage() {
   if (!navigator.share) {
     return "share: not supported by this browser";
   }
@@ -28,7 +28,7 @@ async function sharePage() {
 }
 
 // fullscreen: toggles full screen mode; Esc also leaves it.
-async function toggleFullscreen() {
+export async function toggleFullscreen() {
   if (!document.fullscreenEnabled) {
     return "fullscreen: not supported by this browser";
   }
@@ -44,20 +44,21 @@ async function toggleFullscreen() {
   }
 }
 
-// Browser name and version, e.g. "Chrome 131". User-Agent Client Hints exist only in Chromium browsers.
+// Browser name and version, e.g. "Chrome 131", from User-Agent Client Hints.
+// Browsers without them (Firefox, Safari) are reported as "unknown".
 function describeBrowserName() {
   const brands = navigator.userAgentData?.brands ?? [];
   const realBrand = brands.find((brand) => !/not.a.brand|chromium/i.test(brand.brand))
     ?? brands.find((brand) => /chromium/i.test(brand.brand));
-  return realBrand ? `${realBrand.brand} ${realBrand.version}` : navigator.userAgent;
+  return realBrand ? `${realBrand.brand} ${realBrand.version}` : "unknown";
 }
 
 // sysinfo: what the browser tells every website about this device.
-function describeBrowser(terminalSize) {
+export function describeBrowser(terminalSize) {
   const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
   const rows = [
     ["Browser", describeBrowserName()],
-    ["Platform", navigator.userAgentData?.platform || navigator.platform || "unknown"],
+    ["Platform", navigator.userAgentData?.platform || "unknown"],
     ["Screen", `${screen.width}x${screen.height} @ ${window.devicePixelRatio}x`],
     ["Window", `${window.innerWidth}x${window.innerHeight}`],
     ["Terminal", `${terminalSize.columns} columns x ${terminalSize.rows} rows`],
@@ -75,7 +76,7 @@ function describeBrowser(terminalSize) {
 }
 
 // say: reads the text aloud with the browser's speech synthesis.
-function speak(args) {
+export function speak(args) {
   if (args.length === 0) {
     return "usage: say <text>";
   }
@@ -90,12 +91,11 @@ function speak(args) {
 }
 
 // beep: a short tone, like the terminal bell.
-function beep() {
-  const AudioContextClass = window.AudioContext ?? window.webkitAudioContext;
-  if (!AudioContextClass) {
+export function beep() {
+  if (!window.AudioContext) {
     return "beep: audio is not supported by this browser";
   }
-  const audio = new AudioContextClass();
+  const audio = new AudioContext();
   const oscillator = audio.createOscillator();
   const volume = audio.createGain();
   oscillator.frequency.value = 880;

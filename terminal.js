@@ -1,4 +1,11 @@
 // Terminal engine: sets up xterm.js, handles the keyboard and runs commands from COMMANDS.
+// Entry point of the page, loaded as an ES module by index.html.
+
+import { Terminal } from "./vendor/xterm/xterm.mjs";
+import { FitAddon } from "./vendor/xterm/addon-fit.mjs";
+import { WebLinksAddon } from "./vendor/xterm/addon-web-links.mjs";
+import { CONFIG } from "./config.js";
+import { COMMANDS, formatUnixDate } from "./commands.js";
 
 const PROMPT = `${CONFIG.user}@${CONFIG.host}:~$ `;
 const FONT_FAMILY = '"IBM Plex Mono", "DejaVu Sans Mono", "Liberation Mono", monospace';
@@ -38,7 +45,7 @@ const terminal = new Terminal({
     green: "#4e9a06",
   },
 });
-const fitAddon = new FitAddon.FitAddon();
+const fitAddon = new FitAddon();
 
 // State of the line being typed.
 let input = "";
@@ -230,7 +237,7 @@ async function start() {
   await loadFont();
 
   terminal.loadAddon(fitAddon);
-  terminal.loadAddon(new WebLinksAddon.WebLinksAddon());
+  terminal.loadAddon(new WebLinksAddon());
   terminal.open(document.getElementById("terminal"));
   fitAddon.fit();
   window.addEventListener("resize", () => fitAddon.fit());

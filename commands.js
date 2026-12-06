@@ -8,6 +8,16 @@
 //     returns the output as a string with "\n" line breaks ("" prints an empty line),
 //     undefined for no output, or a Promise of either for commands that wait for the browser
 
+import { CONFIG } from "./config.js";
+import {
+  beep,
+  copyToClipboard,
+  describeBrowser,
+  sharePage,
+  speak,
+  toggleFullscreen,
+} from "./browser-features.js";
+
 const SESSION_START = new Date();
 
 // ---------- Virtual file system ----------
@@ -52,7 +62,7 @@ const FILES = {
   ...CONFIG.extraFiles,
 };
 
-const COMMANDS = {
+export const COMMANDS = {
   help: {
     description: "show this list",
     run: () => {
@@ -91,6 +101,11 @@ const COMMANDS = {
   clear: {
     description: "clear the screen",
     run: (args, shell) => shell.clear(),
+  },
+
+  credits: {
+    description: "software this page is built with",
+    run: () => CREDITS,
   },
 
   exit: {
@@ -164,6 +179,19 @@ const COMMANDS = {
   },
 };
 
+// ---------- credits ----------
+
+// Full license texts: vendor/xterm/LICENSE* and fonts/OFL.txt.
+const CREDITS = [
+  "xterm.js 6.0.0",
+  "  The xterm.js authors, MIT License",
+  "  https://xtermjs.org/",
+  "",
+  "IBM Plex Mono",
+  "  IBM Corp., SIL Open Font License 1.1",
+  "  https://github.com/IBM/plex",
+].join("\n");
+
 // ---------- finger ----------
 
 // Without a name: the logged-in users. With the owner's login: the owner's profile.
@@ -215,7 +243,7 @@ function describeOwner(columns, linkedInUrl) {
 
 // Format used by `date` and the login message, e.g. "Sat Dec  5 23:45:12 2026"
 // or, with the time zone, "Sat Dec  5 23:45:12 CET 2026".
-function formatUnixDate(date, { withTimeZone = false } = {}) {
+export function formatUnixDate(date, { withTimeZone = false } = {}) {
   const weekday = date.toLocaleString("en-US", { weekday: "short" });
   const month = date.toLocaleString("en-US", { month: "short" });
   const day = String(date.getDate()).padStart(2, " ");

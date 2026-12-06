@@ -1,6 +1,6 @@
 // Terminal configuration. Personal content lives in index.html, not here.
 
-const CONFIG = {
+export const CONFIG = {
   user: "guest",
   host: "portfolio",
 
