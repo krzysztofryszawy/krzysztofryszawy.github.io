@@ -47,13 +47,32 @@ const history = [];
 let historyPosition = 0;
 // What was typed before browsing history started, restored when going back down past the newest entry.
 let draft = "";
+// True while a command is running (some wait for the browser); keyboard input is ignored meanwhile.
+let isBusy = false;
 
+const LOGOUT_PAUSE_MS = 1500;
+
+// What commands can use; see the description at the top of commands.js.
 const shell = {
   get columns() {
     return terminal.cols;
   },
+  get rows() {
+    return terminal.rows;
+  },
+  get history() {
+    return [...history];
+  },
   clear() {
     terminal.write(ANSI.clearScreenAndScrollback);
+  },
+  // Logs out and starts a new session, as after `exit` over SSH.
+  async restart() {
+    writeLines(`logout\nConnection to ${CONFIG.host} closed.`);
+    await new Promise((resolve) => setTimeout(resolve, LOGOUT_PAUSE_MS));
+    shell.clear();
+    showBootMessages();
+    showLoginMessage();
   },
 };
 
@@ -81,20 +100,9 @@ function showLoginMessage() {
   const system = CONFIG.system;
   writeLines([
     `${system.kernelName} ${CONFIG.host} ${system.kernelRelease} ${system.kernelVersion} ${system.machine}`,
-    `Last login: ${formatLoginDate(new Date())} from 127.0.0.1`,
+    `Last login: ${formatUnixDate(new Date())} from 127.0.0.1`,
     "Type 'help' for available commands.",
   ].join("\n"));
-}
-
-// Format used in the login message, e.g. "Sat Dec  5 23:45:12 2026".
-function formatLoginDate(date) {
-  const weekday = date.toLocaleString("en-US", { weekday: "short" });
-  const month = date.toLocaleString("en-US", { month: "short" });
-  const day = String(date.getDate()).padStart(2, " ");
-  const time = [date.getHours(), date.getMinutes(), date.getSeconds()]
-    .map((part) => String(part).padStart(2, "0"))
-    .join(":");
-  return `${weekday} ${month} ${day} ${time} ${date.getFullYear()}`;
 }
 
 // Replaces the typed text. Redraws the prompt too, so it works when the line wraps.
@@ -107,7 +115,7 @@ function replaceInput(newInput) {
   input = newInput;
 }
 
-function runCommandLine(line) {
+async function runCommandLine(line) {
   const [name, ...args] = line.trim().split(/\s+/);
   if (!name) {
     return;
@@ -116,8 +124,8 @@ function runCommandLine(line) {
     writeLines(`bash: ${name}: command not found`);
     return;
   }
-  const output = COMMANDS[name].run(args, shell);
-  if (output) {
+  const output = await COMMANDS[name].run(args, shell);
+  if (output !== undefined) {
     writeLines(output);
   }
 }
@@ -129,13 +137,18 @@ function startNewLine() {
   showPrompt();
 }
 
-function handleEnter() {
+async function handleEnter() {
   terminal.write("\r\n");
   if (input.trim()) {
     history.push(input);
   }
-  runCommandLine(input);
-  startNewLine();
+  isBusy = true;
+  try {
+    await runCommandLine(input);
+  } finally {
+    isBusy = false;
+    startNewLine();
+  }
 }
 
 function handleBackspace() {
@@ -172,6 +185,9 @@ function isPrintable(character) {
 }
 
 function handleData(data) {
+  if (isBusy) {
+    return;
+  }
   switch (data) {
     case KEY.arrowUp:
       showHistoryEntry(historyPosition - 1);
@@ -186,6 +202,8 @@ function handleData(data) {
   }
   // Pasted text arrives as one string, so handle it character by character.
   for (const character of data) {
+    // A command started by Enter may still be running; the rest of a paste is dropped then.
+    if (isBusy) return;
     if (character === KEY.enter) handleEnter();
     else if (character === KEY.backspace || character === KEY.backspaceAlternative) handleBackspace();
     else if (character === KEY.ctrlC) handleCtrlC();

@@ -4,8 +4,9 @@
 //   description  text shown by `help`; commands without one are not listed there
 //   run(args, shell)
 //     args   words typed after the command name
-//     shell  { columns, clear() } provided by terminal.js
-//     returns the output as a string with "\n" line breaks, or nothing
+//     shell  { columns, rows, history, clear(), restart() } provided by terminal.js
+//     returns the output as a string with "\n" line breaks ("" prints an empty line),
+//     undefined for no output, or a Promise of either for commands that wait for the browser
 
 const SESSION_START = new Date();
 
@@ -94,12 +95,75 @@ const COMMANDS = {
 
   cat: {
     description: "print a file, e.g. cat about.txt",
-    run: (args) => args.map(printFile).join("\n"),
+    // Without arguments the real cat waits for input; here it does nothing.
+    run: (args) => (args.length > 0 ? args.map(printFile).join("\n") : undefined),
   },
 
   clear: {
     description: "clear the screen",
     run: (args, shell) => shell.clear(),
+  },
+
+  mailme: {
+    description: "write me an e-mail",
+    run: () => openMailClient(),
+  },
+
+  copy: {
+    description: "copy my e-mail address: copy email",
+    run: (args) => copyToClipboard(args),
+  },
+
+  share: {
+    description: "share this page",
+    run: () => sharePage(),
+  },
+
+  fullscreen: {
+    description: "toggle full screen",
+    run: () => toggleFullscreen(),
+  },
+
+  sysinfo: {
+    description: "what your browser tells websites",
+    run: (args, shell) => describeBrowser({ columns: shell.columns, rows: shell.rows }),
+  },
+
+  date: {
+    description: "print the date and time",
+    run: () => formatUnixDate(new Date(), { withTimeZone: true }),
+  },
+
+  uptime: {
+    description: "how long this session has been running",
+    run: () => describeUptime(new Date()),
+  },
+
+  history: {
+    description: "list the commands you typed",
+    run: (args, shell) => shell.history
+      .map((line, index) => `${String(index + 1).padStart(5)}  ${line}`)
+      .join("\n"),
+  },
+
+  echo: {
+    description: "print text",
+    run: (args) => args.join(" "),
+  },
+
+  exit: {
+    description: "log out",
+    run: (args, shell) => shell.restart(),
+  },
+
+  // Hidden extras: not listed by `help`.
+
+  say: {
+    run: (args) => speak(args),
+  },
+
+  beep: {
+    run: () => beep(),
   },
 
   uname: {
@@ -118,6 +182,44 @@ const COMMANDS = {
     run: (args) => rollDie(args[0]),
   },
 };
+
+// ---------- Dates ----------
+
+// Format used by `date` and the login message, e.g. "Sat Dec  5 23:45:12 2026"
+// or, with the time zone, "Sat Dec  5 23:45:12 CET 2026".
+function formatUnixDate(date, { withTimeZone = false } = {}) {
+  const weekday = date.toLocaleString("en-US", { weekday: "short" });
+  const month = date.toLocaleString("en-US", { month: "short" });
+  const day = String(date.getDate()).padStart(2, " ");
+  const timeZone = withTimeZone ? ` ${describeTimeZone(date)}` : "";
+  return `${weekday} ${month} ${day} ${formatClock(date)}${timeZone} ${date.getFullYear()}`;
+}
+
+// Time of day, e.g. "23:45:12".
+function formatClock(date) {
+  return [date.getHours(), date.getMinutes(), date.getSeconds()]
+    .map((part) => String(part).padStart(2, "0"))
+    .join(":");
+}
+
+// Short time zone name, e.g. "CET", or "GMT+1" where the browser knows no abbreviation.
+function describeTimeZone(date) {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZoneName: "short" }).formatToParts(date);
+  return parts.find((part) => part.type === "timeZoneName").value;
+}
+
+// Output in the style of `uptime`, counted from when the page was opened,
+// e.g. " 23:45:12 up 5 min,  1 user,  load average: 0.00, 0.00, 0.00".
+function describeUptime(now) {
+  const totalMinutes = Math.floor((now - SESSION_START) / 60000);
+  const days = Math.floor(totalMinutes / 1440);
+  const hours = Math.floor((totalMinutes % 1440) / 60);
+  const minutes = totalMinutes % 60;
+
+  const clock = hours > 0 ? `${hours}:${String(minutes).padStart(2, "0")}` : `${minutes} min`;
+  const duration = days > 0 ? `${days} day${days === 1 ? "" : "s"}, ${clock}` : clock;
+  return ` ${formatClock(now)} up ${duration},  1 user,  load average: 0.00, 0.00, 0.00`;
+}
 
 // ---------- File helpers ----------
 
